@@ -1,99 +1,72 @@
 <template>
-  <div class="flex md:flex-row flex-col-reverse h-screen lg:p-8 lg:gap-8 p-0 gap-0">
-    <div
-      class="flex w-full flex-col gap-4 md:w-1/3 md:p-8 p-4 bg-[#464D77]/40 rounded text-white overflow-y-scroll"
-    >
-      <div
-        v-gsap.splitText.chars.stagger.from="{ opacity: 0, y: 80 }"
-        class="lg:text-8xl hidden lg:flex justify-center font-bold tracking-widest text-outline text-[#cdcffa]"
-      >
-        Notes
+  <div class="flex h-dvh flex-col-reverse md:flex-row">
+    <!-- Note list -->
+    <aside class="rail">
+      <div class="rail-head hidden md:block">
+        <h1 v-gsap.splitText.chars.stagger.from="{ opacity: 0, y: 80 }" class="wordmark">Notes</h1>
       </div>
 
-      <div class="relative flex justify-between">
-        <!-- New Note Button -->
-        <div
-          @click="newNote"
-          class="inline-flex items-center justify-center md:text-4xl text-2xl p-2 cursor-pointer group transition-all duration-600 ease-out bg-white/0 border border-white/5 shadow-[0_4px_30px_rgba(0,0,0,0.1)] backdrop-blur-[3.1px] hover:bg-white/10 hover:border-white/80 hover:shadow-[0_4px_8px_rgba(0,0,0,0.525)] active:scale-95 text-[#9AFF03] hover:text-[#9AFF03]/80 rounded relative"
-        >
-          <Icon name="material-symbols:note-add" />
-        </div>
-
-        <div
-          @click="deleteNote"
-          class="inline-flex items-center justify-center md:text-4xl text-2xl p-2 cursor-pointer group transition-all duration-600 ease-out bg-white/0 border border-white/5 shadow-[0_4px_30px_rgba(0,0,0,0.1)] backdrop-blur-[3.1px] hover:bg-white/10 hover:border-white/80 hover:shadow-[0_4px_8px_rgba(0,0,0,0.525)] active:scale-95 text-[#CF5C36] hover:text-[#cf5c36b4] rounded relative"
-        >
-          <Icon name="flat-color-icons:full-trash" />
-          <span
-            class="absolute md:top-2.5 top-2 left-3 md:w-7 md:h-2 w-4 h-1.5 bg-[#5A6091] rounded-sm origin-left transition-transform duration-600 group-hover:-rotate-45"
-          />
-        </div>
-      </div>
-
-      <div v-for="note in displayNotes" :key="note.id" class="flex flex-col gap-4">
-        <div class="capitalize font-semibold tracking-tight md:tracking-widest text-xl md:text-4xl">
-          <template v-if="note.id === -1"> New Note </template>
-          <template v-else>
-            <NuxtTime :datetime="note?.updatedAt" relative numeric="auto" relative-style="long" />
-          </template>
-        </div>
-
-        <div
-          @click="note.id !== -1 ? toggleNote(note) : undefined"
-          :class="{
-            'bg-[#6f7acc]/80': selectedNotes.includes(note.id),
-            'cursor-default': note.id === -1,
-            'cursor-pointer': note.id !== -1
-          }"
-          class="cursor-pointer truncate rounded p-2 bg-[#5A6091] hover:bg-[#6f7acc]"
-        >
-          <ul style="list-style: circle; list-style-position: inside">
-            <li class="">
-              {{ note?.title || 'Untitled' }}
-            </li>
-          </ul>
-          <div class="text-[0.725rem] font-semibold">
-            <NuxtTime :datetime="note?.updatedAt" hour="2-digit" minute="2-digit" locale="en-US" />
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="md:w-2/3 w-full md:p-8 md:py-20 p-4">
-      <div class="mb-4 flex justify-between">
-        <div @click="saveNote" class="cursor-pointer group inline-flex items-end transition">
-          <Icon
-            name="streamline-color:send-email-flat"
-            size="24"
-            :class="[
-              'mx-auto transition duration-200',
-              'group-hover:brightness-110 group-hover:saturate-125',
-              isSending ? 'animate-paperplane' : ''
-            ]"
-          />
-        </div>
-        <button
-          @click="handleLogout"
-          class="font-semibold cursor-pointer px-3 py-2 rounded transition-all duration-600 ease-out bg-white/0 border border-white/5 shadow-[0_4px_30px_rgba(0,0,0,0.1)] backdrop-blur-[3.1px] hover:bg-white/10 hover:border-white/80 hover:shadow-[0_4px_8px_rgba(0,0,0,0.525)] active:scale-95 text-[#CF5C36] hover:text-[#cf5c36b4]"
-        >
-          Logout
+      <div class="rail-actions">
+        <button class="btn" @click="newNote">
+          <Icon name="lucide:plus" size="16" />
+          New note
+        </button>
+        <button class="btn btn-danger" @click="deleteNote">
+          <Icon name="lucide:trash-2" size="16" />
+          Delete
         </button>
       </div>
 
-      <!-- Editor Section -->
+      <ul class="rail-list">
+        <li v-if="displayNotes.length === 0" class="rail-empty">
+          No notes yet. Select New note to start writing.
+        </li>
+        <li v-for="note in displayNotes" :key="note.id">
+          <button
+            class="row"
+            :aria-current="selectedNotes.includes(note.id)"
+            @click="note.id !== -1 ? toggleNote(note) : undefined"
+          >
+            <span class="row-title">{{ note?.title || 'Untitled' }}</span>
+            <span class="row-meta">
+              <template v-if="note.id === -1">
+                <span>Unsaved</span>
+              </template>
+              <template v-else>
+                <NuxtTime
+                  :datetime="note?.updatedAt"
+                  relative
+                  numeric="auto"
+                  relative-style="long"
+                />
+                <NuxtTime
+                  :datetime="note?.updatedAt"
+                  hour="2-digit"
+                  minute="2-digit"
+                  locale="en-US"
+                />
+              </template>
+            </span>
+          </button>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- Editor -->
+    <main class="stage">
+      <div class="stage-bar">
+        <button class="btn btn-solid" @click="saveNote">
+          <Icon name="lucide:send" size="16" :class="{ 'animate-send': isSending }" />
+          Save
+        </button>
+        <button class="btn" @click="handleLogout">
+          <Icon name="lucide:log-out" size="16" />
+          Log out
+        </button>
+      </div>
+
       <ClientOnly>
-        <div
-          class="p-2 rounded"
-          style="
-            background: #b05446;
-            background: linear-gradient(
-              141deg,
-              rgba(176, 84, 70, 0.5) 0%,
-              rgba(154, 255, 3, 0.3) 50%,
-              rgba(129, 128, 168, 0.55) 69%
-            );
-          "
-        >
+        <div class="sheet">
           <TipTapEditor
             ref="editorRef"
             :initial-content="currentNoteContent"
@@ -102,7 +75,7 @@
           />
         </div>
       </ClientOnly>
-    </div>
+    </main>
   </div>
 </template>
 
@@ -370,37 +343,3 @@ const deleteNote = async () => {
   })
 }
 </script>
-
-<style scoped>
-.text-outline {
-  color: transparent;
-  -webkit-text-stroke: 1px white;
-  text-shadow: -4px -4px white;
-}
-@keyframes paperplane {
-  0% {
-    transform: translate(0, 0) rotate(0deg) scale(1);
-  }
-
-  25% {
-    transform: translate(40px, -30px) rotate(20deg);
-  }
-
-  50% {
-    transform: translate(80px, 0) rotate(360deg);
-  }
-
-  75% {
-    transform: translate(40px, 30px) rotate(380deg);
-  }
-
-  100% {
-    transform: translate(0, 0) rotate(360deg) scale(1);
-  }
-}
-
-.animate-paperplane {
-  animation: paperplane 0.95s ease-in-out forwards;
-  will-change: transform;
-}
-</style>

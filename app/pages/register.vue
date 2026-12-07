@@ -1,120 +1,59 @@
 <template>
-  <div
-    class="flex md:flex-row flex-col h-screen p-8 gap-8"
-    style="
-      background: #ffffff;
-      background: radial-gradient(
-        circle,
-        rgba(176, 84, 70, 0.5) 0%,
-        rgba(154, 255, 3, 0.24) 50%,
-        rgba(129, 128, 168, 0.55) 69%
-      );
-    "
-  >
-    <div
-      class="flex w-full lg:w-2/3 flex-col rounded justify-center relative gap-4 p-8 bg-[#EEE5E9]/70 text-white"
-    >
-      <!-- duplicateError message -->
+  <div class="auth">
+    <section class="auth-form">
+      <div class="auth-brand">Notes</div>
 
-      <div v-if="duplicateError" class="text-red-600 text-2xl font-semibold">
-        {{ duplicateError }}
-      </div>
+      <div>
+        <h1 class="auth-title">Create<br />account</h1>
 
-      <!-- successMessage message -->
+        <p v-if="duplicateError" class="notice" role="alert">{{ duplicateError }}</p>
+        <p v-if="successMessage" class="notice notice-ok" role="status">{{ successMessage }}</p>
 
-      <div v-if="successMessage" class="text-green-600 text-2xl font-semibold">
-        {{ successMessage }}
-      </div>
-
-      <!-- register form -->
-      <div class="flex items-center justify-center relative md:absolute md:top-0 md:left-0 w-full">
-        <div class="bg-black flex flex-col items-center p-12 rounded">
-          <h1 class="md:text-6xl text-2xl font-bold capitalize">sign up</h1>
-          <h4 class="font-semibold md:text-lg text-sm">for a free account</h4>
-        </div>
-      </div>
-
-      <!-- inputs -->
-      <form @submit.prevent="submit" class="gap-8 flex flex-col">
-        <div class="flex flex-col gap-2">
-          <div v-if="emailError" class="bg-red-400 p-2 flex justify-center rounded">
-            <p class="text-red-900 font-semibold">{{ emailError }}</p>
+        <form class="auth-fields" novalidate @submit.prevent="submit">
+          <div class="field">
+            <label for="email">Email</label>
+            <input
+              id="email"
+              v-model="email"
+              type="email"
+              name="email"
+              autocomplete="email"
+              placeholder="you@example.com"
+              :aria-invalid="!!emailError"
+              :aria-describedby="emailError ? 'email-error' : undefined"
+            />
+            <p v-if="emailError" id="email-error" class="field-error" role="alert">
+              {{ emailError }}
+            </p>
           </div>
-          <label for="email" class="block font-medium bg-black p-2 md:text-base text-sm"
-            >Email Address</label
-          >
-          <input
-            id="email"
-            v-model="email"
-            type="email"
-            name="email"
-            placeholder="example@email.com"
-            class="block p-3 text-black bg-white rounded border border-gray-300"
-            :class="emailError ? 'border-red-500 bg-red-200' : ''"
-          />
-        </div>
-        <div class="flex flex-col gap-2">
-          <div v-if="passwordError" class="bg-red-400 p-2 flex justify-center rounded">
-            <p class="text-red-900 font-semibold">{{ passwordError }}</p>
-          </div>
-          <label for="password" class="font-medium bg-black p-2 md:text-base text-sm"
-            >Password</label
-          >
-          <input
-            id="password"
-            v-model="password"
-            type="password"
-            name="password"
-            placeholder="Password"
-            class="block p-3 text-black bg-white rounded border border-gray-300"
-            :class="passwordError ? 'border-red-500 bg-red-200' : ''"
-          />
-        </div>
-        <!-- sign up button -->
 
-        <button
-          class="bg-[#CF5C36] hover:bg-[#cf5c36b4] hover:cursor-pointer text-white font-bold py-2 px-4 rounded md:text-base text-sm"
-        >
-          Sign Up
-        </button>
-      </form>
-    </div>
-    <div class="lg:w-3/4 w-full h-full">
-      <div class="w-full h-full flex items-center justify-center relative">
-        <div
-          class="absolute top-0 right-0 md:w-40 md:h-40 w-28 h-28 rounded-full bg-orange-400 border-4 border-orange-700 flex items-center justify-center shadow-lg rotate-12"
-        >
-          <div class="text-center">
-            <div class="circular-text">
-              <svg viewBox="0 0 200 200" class="w-full h-full absolute inset-0">
-                <defs>
-                  <path
-                    id="circlePath"
-                    d="M 100, 100 m -75, 0 a 75,75 0 1,1 150,0 a 75,75 0 1,1 -150,0"
-                  />
-                </defs>
-                <text class="md:text-base text-sm font-bold fill-black uppercase tracking-widest">
-                  <textPath href="#circlePath" startOffset="0%">
-                    already registered? • go to your account •
-                  </textPath>
-                </text>
-              </svg>
-            </div>
-
-            <!-- center login -->
-            <div class="relative z-10">
-              <NuxtLink
-                to="/login"
-                class="md:text-lg text-base font-bold text-green-400 underline hover:text-green-300 uppercase block mt-1"
-              >
-                Login
-              </NuxtLink>
-            </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <input
+              id="password"
+              v-model="password"
+              type="password"
+              name="password"
+              autocomplete="new-password"
+              placeholder="At least 8 characters"
+              :aria-invalid="!!passwordError"
+              :aria-describedby="passwordError ? 'password-error' : undefined"
+            />
+            <p v-if="passwordError" id="password-error" class="field-error" role="alert">
+              {{ passwordError }}
+            </p>
           </div>
-        </div>
-        <img src="/images/welcome.png" alt="Nuxt Notes Logo" />
+
+          <button class="btn btn-solid btn-lg">Create account</button>
+        </form>
       </div>
-    </div>
+
+      <NuxtLink to="/login" class="auth-switch"> Already registered? <span>Log in</span> </NuxtLink>
+    </section>
+
+    <aside class="auth-aside" aria-hidden="true">
+      <div class="wordmark">Notes</div>
+    </aside>
   </div>
 </template>
 
@@ -167,38 +106,3 @@ const submit = async () => {
   }
 }
 </script>
-
-<style scoped>
-.stamp {
-  position: relative;
-  width: 100%;
-  height: 120px;
-  border-radius: 50%;
-  background: #f3e6d8; /* beige / paper tone */
-  border: 1.5px solid #111;
-  display: grid;
-  place-items: center;
-}
-
-.stamp span {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: rotate(calc(var(--i) * 10deg)) translateY(-48px) rotate(90deg);
-  transform-origin: center;
-  font-size: 0.55rem;
-  letter-spacing: 0.08em;
-  color: #111;
-  text-transform: uppercase;
-  white-space: pre;
-  font-weight: 500;
-}
-
-.stamp-center {
-  font-size: 0.7rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  color: #111;
-  text-decoration: none;
-}
-</style>

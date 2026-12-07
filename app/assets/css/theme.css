@@ -348,11 +348,13 @@ html {
   .auth-aside {
     display: block;
     flex: 1;
+    padding: 3rem;
   }
 }
 .auth-aside .wordmark {
   position: absolute;
   margin: 0;
+  bottom: 3rem;
   font-size: clamp(8rem, 22vw, 22rem);
   writing-mode: vertical-rl;
   transform: rotate(180deg);
